@@ -20,21 +20,25 @@ class DisplayPlanTest {
     }
 
     @Test
-    fun uiScaleShrinksOnlyTheDeclaredDpi() {
-        // 系统 240 dpi 的屏：85% 声明 204，画布、帧率不变。
-        val smaller = DisplayPlan.resolve(screen, ResolutionChoice.Auto, fpsSetting = 0, uiScalePercent = 85)
-        assertEquals(1920 to 1080, smaller.width to smaller.height)
-        assertEquals(55, smaller.fps)
-        assertEquals(204, smaller.dpi)
-        assertEquals(204 / 160.0, smaller.density)
-        assertEquals(156, DisplayPlan.resolve(screen, ResolutionChoice.Auto, 0, uiScalePercent = 65).dpi)
-        // 和画布缩放叠加：1280x720 画布放大 1.5 倍显示，DPI 先除以 1.5 再乘 75%。
-        assertEquals(120, DisplayPlan.resolve(screen, ResolutionChoice.Fixed(1280, 720), 0, uiScalePercent = 75).dpi)
-        // 默认 100% 和原来一样。
-        assertEquals(240, DisplayPlan.resolve(screen, ResolutionChoice.Auto, 0).dpi)
+    fun uiScaleOptionsAndLimits() {
+        assertEquals(listOf(100, 125, 150, 200), DisplayPlan.UI_SCALE_CHOICES)
         assertEquals(DisplayPlan.DEFAULT_UI_SCALE, DisplayPlan.UI_SCALE_CHOICES.first())
-        assertFailsWith<IllegalArgumentException> { DisplayPlan.resolve(screen, ResolutionChoice.Auto, 0, uiScalePercent = 0) }
-        assertFailsWith<IllegalArgumentException> { DisplayPlan.resolve(screen, ResolutionChoice.Auto, 0, uiScalePercent = 120) }
+        for (scale in listOf(99, 201)) {
+            assertFailsWith<IllegalArgumentException> { DisplayPlan.resolve(screen, ResolutionChoice.Auto, 0, scale) }
+        }
+        assertEquals(200, DisplayPlan.resolve(screen, ResolutionChoice.Fixed(1280, 720), 0, 125).dpi)
+    }
+
+    @Test
+    fun enlargementKeepsTheNativePortraitCanvas() {
+        val portrait = ScreenSpec(1080, 1920, 160, 60)
+        for ((scale, dpi) in listOf(100 to 160, 125 to 200, 150 to 240, 200 to 320)) {
+            val display = DisplayPlan.resolve(portrait, ResolutionChoice.Auto, 0, scale)
+            assertEquals(1080 to 1920, display.width to display.height)
+            assertEquals(60, display.fps)
+            assertEquals(dpi, display.dpi)
+            assertEquals(dpi / 160.0, display.density)
+        }
     }
 
     @Test

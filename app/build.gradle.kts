@@ -82,7 +82,14 @@ android {
     }
 
     buildTypes {
+        debug {
+            applicationIdSuffix = ".largerui"
+            versionNameSuffix = "-largerui"
+            resValue("string", "app_name_largerui", "OpenHC 放大版")
+            manifestPlaceholders["launcherLabel"] = "@string/app_name_largerui"
+        }
         release {
+            manifestPlaceholders["launcherLabel"] = "@string/app_name"
             // 代码压缩等协议层稳定后再开；开之前要先补齐保留规则。
             isMinifyEnabled = false
             signingConfig = signingConfigs.findByName("release")

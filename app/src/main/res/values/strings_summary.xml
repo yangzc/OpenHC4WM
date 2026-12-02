@@ -2,7 +2,7 @@
 <resources>
     <!-- 设置页每一项名称下面一直显示的一句话：说清这项是干什么的、什么时候动它。更长的说明收在「?」里。 -->
     <string name="settings_fps_summary">画面一跳一跳时换一档</string>
-    <string name="settings_ui_scale_summary">手机的图标、文字显得太大时调小</string>
+    <string name="settings_ui_scale_summary">调整投屏图标和文字的大小</string>
     <string name="settings_clarity_summary">越高越清楚，手机越容易发烫</string>
     <string name="settings_full_screen_summary">画面底部被车机的悬浮栏挡住时关掉</string>
     <string name="settings_media_keys_summary">用方向盘切歌、暂停手机音乐</string>

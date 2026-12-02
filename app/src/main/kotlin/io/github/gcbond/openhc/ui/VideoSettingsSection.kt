@@ -47,7 +47,7 @@ internal fun FpsSetting(settings: AppSettings, screen: ScreenSpec) {
     }
 }
 
-/** 界面大小：声明给手机的 DPI 按百分比缩小，大屏车机上手机界面显得太大时用。下次连接生效。 */
+/** 界面大小：声明给手机的 DPI 按百分比缩放。下次连接生效。 */
 @Composable
 internal fun UiScaleSetting(settings: AppSettings) {
     var percent by remember { mutableIntStateOf(settings.uiScalePercent) }

@@ -15,7 +15,7 @@ class AppSettings(context: Context) {
         get() = prefs.getInt(KEY_FPS, 0).coerceAtLeast(0)
         set(value) = prefs.edit { putInt(KEY_FPS, value.coerceAtLeast(0)) }
 
-    /** 「界面大小」：声明给手机的 DPI 按这个百分比缩小，只认设置页列出的档位，别的值按默认。下次连接生效。 */
+    /** 「界面大小」：声明给手机的 DPI 按这个百分比缩放，只认设置页列出的档位，别的值按默认。下次连接生效。 */
     var uiScalePercent: Int
         get() = prefs.getInt(KEY_UI_SCALE, DisplayPlan.DEFAULT_UI_SCALE).takeIf { it in DisplayPlan.UI_SCALE_CHOICES }
             ?: DisplayPlan.DEFAULT_UI_SCALE

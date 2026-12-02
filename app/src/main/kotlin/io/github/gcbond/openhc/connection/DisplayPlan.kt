@@ -60,7 +60,7 @@ object DisplayPlan {
     val FPS_CHOICES: List<Int> = listOf(30, 60)
 
     /** 设置页列出的「界面大小」（声明 DPI 的百分比），第一个是默认。 */
-    val UI_SCALE_CHOICES: List<Int> = listOf(100, 85, 75, 65)
+    val UI_SCALE_CHOICES: List<Int> = listOf(100, 125, 150, 200)
 
     const val DEFAULT_UI_SCALE = 100
 
@@ -74,7 +74,7 @@ object DisplayPlan {
     const val MIN_GOP = 30
     const val MAX_GOP = 600
 
-    /** [uiScalePercent]：界面大小，见 [UI_SCALE_CHOICES]；只能缩小（1～100）。 */
+    /** [uiScalePercent]：界面大小，见 [UI_SCALE_CHOICES]（100～200）。 */
     fun resolve(
         screen: ScreenSpec,
         resolution: ResolutionChoice,
@@ -82,7 +82,7 @@ object DisplayPlan {
         uiScalePercent: Int = DEFAULT_UI_SCALE,
     ): DisplaySettings {
         require(screen.width > 0 && screen.height > 0 && screen.densityDpi > 0 && screen.autoFps > 0) { "屏幕参数非法: $screen" }
-        require(uiScalePercent in 1..100) { "界面大小只能是 1～100%: $uiScalePercent" }
+        require(uiScalePercent in 100..200) { "界面大小只能是 100～200%: $uiScalePercent" }
         val (rawW, rawH) = when (resolution) {
             ResolutionChoice.Auto -> screen.width to screen.height
             is ResolutionChoice.Fixed -> resolution.width to resolution.height
