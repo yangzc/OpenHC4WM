@@ -14,6 +14,7 @@ import android.view.SurfaceView
 import android.view.Window
 import android.widget.FrameLayout
 import io.github.gcbond.openhc.core.hisight.HiSightInput
+import io.github.gcbond.openhc.input.MediaKeys
 import io.github.gcbond.openhc.platform.media.DisplayRefreshRate
 import io.github.gcbond.openhc.platform.media.TouchMapper
 import io.github.gcbond.openhc.platform.media.VideoDecoder
@@ -158,10 +159,12 @@ class ProjectionView @JvmOverloads constructor(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        MediaKeys.projectionFocus(this, hasWindowFocus())
         if (immersive) hideSystemBars()
     }
 
     override fun onDetachedFromWindow() {
+        MediaKeys.projectionFocus(this, false)
         releaseTouches()
         restoreSystemBars()
         super.onDetachedFromWindow()
@@ -169,6 +172,7 @@ class ProjectionView @JvmOverloads constructor(
 
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
         super.onWindowFocusChanged(hasWindowFocus)
+        MediaKeys.projectionFocus(this, hasWindowFocus && isAttachedToWindow)
         if (hasWindowFocus) {
             // 弹框、下拉通知栏之后系统可能把栏放出来，拿回焦点时再藏一次。
             if (immersive) hideSystemBars()

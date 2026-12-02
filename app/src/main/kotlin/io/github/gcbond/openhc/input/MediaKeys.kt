@@ -1,6 +1,7 @@
 package io.github.gcbond.openhc.input
 
 import android.content.Context
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.view.KeyEvent
@@ -10,11 +11,13 @@ import io.github.gcbond.openhc.core.session.SessionOutput
 import io.github.gcbond.openhc.platform.log.Log
 import io.github.gcbond.openhc.platform.media.MediaKeyForwarder
 import io.github.gcbond.openhc.platform.media.MediaKeySession
+import io.github.gcbond.openhc.platform.media.WmEx5MediaKeys
 
 /**
  * 车机的方向盘、媒体键转给手机（全进程唯一；有线和无线同时只有一个连接）。日志标签 `OpenHC-Keys`。
  *
- * 两个入口共用一个 [MediaKeyForwarder]（配对按下抬起、去掉重复）：
+ * 各入口共用一个 [MediaKeyForwarder]（配对按下抬起、去掉重复）：
+ * - **威马 EX5**：在安卓 6 投屏页有焦点时订阅原厂媒体键松开事件。
  * - **前台窗口**：主界面先把按键交给 [onWindowKey]，是媒体键、又有能发键的连接就吃掉并转给手机；
  * - **媒体按钮会话**（[MediaKeySession]）：补本应用不在前台（例如回到车机桌面）的情况。只在「按键已就绪」且
  *   「我们替手机拿着媒体焦点」时存在；长期失去媒体焦点（车机收音机等）、手机放弃焦点、连接结束时关掉，
@@ -41,6 +44,25 @@ object MediaKeys {
     private var target: Target? = null
     private var session: MediaKeySession? = null
 
+    private var projectionOwner: Any? = null
+    private var wmListener: WmEx5MediaKeys? = null
+
+    /** 投屏视图在挂载、焦点变化和卸载时调用。旧视图的退出不能关闭新视图的订阅。 */
+    fun projectionFocus(owner: Any, focused: Boolean) {
+        if (Build.VERSION.SDK_INT != Build.VERSION_CODES.M) return
+        if (focused) projectionOwner = owner else if (projectionOwner === owner) projectionOwner = null
+        updateWmListener()
+    }
+
+    private fun updateWmListener() {
+        if (projectionOwner != null && target?.keysReady == true) {
+            if (wmListener == null) wmListener = WmEx5MediaKeys { handle(it, MediaKeyForwarder.Source.WM_FACTORY) }
+        } else {
+            wmListener?.close()
+            wmListener = null
+        }
+    }
+
     /** 这次连接可以发键了（手机选回了按键事件、接受了 PLAY）。 */
     fun ready(context: Context, target: Target) {
         val app = context.applicationContext ?: context
@@ -49,12 +71,15 @@ object MediaKeys {
             appContext = app
             this.target?.takeIf { it !== target }?.let {
                 Log.w(TAG, "上一个连接（${it.label}）没报结束，按已结束处理")
+                wmListener?.close()
+                wmListener = null
                 forwarder.ready = false
             }
             this.target = target
             target.keysReady = true
             forwarder.ready = true
             Log.i(TAG, "按键已就绪（${target.label}）：方向盘、媒体键转给手机；替手机拿着媒体焦点：${yesNo(target.mediaFocus)}")
+            updateWmListener()
             updateSession("按键就绪")
         }
     }
@@ -69,6 +94,7 @@ object MediaKeys {
             this.target = null
             forwarder.ready = false
             Log.i(TAG, "按键停用（${target.label}）：连接结束，媒体键交还车机")
+            updateWmListener()
             updateSession("连接结束")
         }
     }
@@ -134,8 +160,10 @@ object MediaKeys {
             KeyEvent.ACTION_UP -> false
             else -> return false
         }
-        val result = forwarder.onKey(event.keyCode, down, event.repeatCount, event.eventTime)
-        if (event.repeatCount == 0) {
+        val result = forwarder.onKey(
+            event.keyCode, down, event.repeatCount, event.eventTime, event.downTime, event.deviceId, event.scanCode, source,
+        )
+        if (!down || event.repeatCount == 0) {
             Log.i(
                 TAG,
                 "收到 ${MediaKeyForwarder.label(event.keyCode)} ${if (down) "按下" else "抬起"}，来自${source.label}：" +

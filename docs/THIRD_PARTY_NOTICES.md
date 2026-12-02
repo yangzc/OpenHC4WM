@@ -22,6 +22,7 @@
 
 | 来源 | 版本 | 许可 | 移植到 |
 |---|---|---|---|
+| [WePlay 威马 EX5](https://github.com/naojiren/diplay-wm/blob/42343bf40045df53bfa5ae654424c19775ed6fd9/common/src/main/java/com/shilapi/xcertplay/WmEx5MediaKeys.kt) | perf30，提交 42343bf | GPL-3.0-only | `platform/media/WmEx5MediaKeys.kt` 的输入服务订阅，媒体键去重规则也参考了该版本 |
 | OpenHarmony security_device_auth（deviceauth_lite） | OpenHarmony-v4.0-Release，提交 d7f9169 | Apache-2.0，原文见 [licenses/Apache-2.0.txt](licenses/Apache-2.0.txt) | `core/auth`：`HcError.kt`、`KotlinAccessoryAuthenticator.kt`、`hichain/HiChainMessages.kt`、`hichain/KeyAgreement.kt`（改写为 Kotlin，文件头保留原版权与许可声明并注明改动） |
 
 以后移植宽松许可的代码时，在上表登记来源、版本、许可，并在移植后的文件头保留原版权与许可声明、注明改动。
