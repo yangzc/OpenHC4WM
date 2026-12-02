@@ -21,7 +21,7 @@ class DisplayPlanTest {
 
     @Test
     fun uiScaleOptionsAndLimits() {
-        assertEquals(listOf(100, 125, 150, 200), DisplayPlan.UI_SCALE_CHOICES)
+        assertEquals(listOf(100, 125, 150, 175, 200), DisplayPlan.UI_SCALE_CHOICES)
         assertEquals(DisplayPlan.DEFAULT_UI_SCALE, DisplayPlan.UI_SCALE_CHOICES.first())
         for (scale in listOf(99, 201)) {
             assertFailsWith<IllegalArgumentException> { DisplayPlan.resolve(screen, ResolutionChoice.Auto, 0, scale) }
@@ -32,7 +32,7 @@ class DisplayPlanTest {
     @Test
     fun enlargementKeepsTheNativePortraitCanvas() {
         val portrait = ScreenSpec(1080, 1920, 160, 60)
-        for ((scale, dpi) in listOf(100 to 160, 125 to 200, 150 to 240, 200 to 320)) {
+        for ((scale, dpi) in listOf(100 to 160, 125 to 200, 150 to 240, 175 to 280, 200 to 320)) {
             val display = DisplayPlan.resolve(portrait, ResolutionChoice.Auto, 0, scale)
             assertEquals(1080 to 1920, display.width to display.height)
             assertEquals(60, display.fps)

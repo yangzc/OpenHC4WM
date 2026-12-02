@@ -60,7 +60,7 @@ object DisplayPlan {
     val FPS_CHOICES: List<Int> = listOf(30, 60)
 
     /** 设置页列出的「界面大小」（声明 DPI 的百分比），第一个是默认。 */
-    val UI_SCALE_CHOICES: List<Int> = listOf(100, 125, 150, 200)
+    val UI_SCALE_CHOICES: List<Int> = listOf(100, 125, 150, 175, 200)
 
     const val DEFAULT_UI_SCALE = 100
 

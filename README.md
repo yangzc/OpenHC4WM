@@ -46,6 +46,19 @@
 3. **有线**：打开 OpenHC，手机插车机 USB 口就会连接（没连上无线时插线优先），在手机上点「连接」，第一次输入车机显示的连接码。
 4. **无线**：首页点「开始连接」，手机扫车机上的二维码。连成功过一次以后，上车手机蓝牙连上车机，OpenHC 就会自己连上手机（设置 → 启动 →「自动连接手机」，默认开）。
 
+### 有线连接提示缺少 VPN 授权
+
+首次插线时，在车机上同意 OpenHC 的 VPN 授权请求。如果车机无法打开授权窗口，可以在已连接车机 ADB 的电脑上手动授权。下面以车机地址 `192.168.43.31:5555` 为例，使用其他地址时请替换成 `adb devices` 显示的设备地址。
+
+标准版使用包名 `io.github.gcbond.openhc`。如果安装的是「放大版」，请把下面**两条命令**中的包名都换成 `io.github.gcbond.openhc.largerui`。
+
+```sh
+adb -s 192.168.43.31:5555 shell appops set io.github.gcbond.openhc ACTIVATE_VPN allow
+adb -s 192.168.43.31:5555 shell appops get io.github.gcbond.openhc ACTIVATE_VPN
+```
+
+第二条命令的输出包含 `ACTIVATE_VPN: allow` 时，表示 OpenHC 已获授权。回到车机打开 OpenHC，重新插入手机数据线即可重试。
+
 ## 状态
 
 有线、无线投屏和自动连接手机已在一台比亚迪安卓 10 车机和一部纯血鸿蒙的华为手机上验证。
